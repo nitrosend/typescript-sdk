@@ -218,6 +218,22 @@ test("flow content review reads the revision's check progress without a write", 
     { revisionId: 42, checking: true, message: "Checking this flow's emails: 3 of 20 done." });
 });
 
+test('a revision-bound go-live sends the exact revision and the version it read', async () => {
+  let body: Record<string, unknown> | undefined;
+  globalThis.fetch = async (_input, init) => {
+    body = JSON.parse(String(init?.body));
+    return new Response(JSON.stringify({ id: 7, status: 'live', draft_revision_id: 42, active_revision_id: 42 }));
+  };
+  const ns = new Nitrosend('nskey_test_abc123');
+  const flow = await ns.flows.update(7, {
+    approvalState: 'approved', status: 'live', revisionId: 42, updatedAt: '2026-11-30T00:00:00.000Z',
+  });
+  assert.deepEqual(body, {
+    approval_state: 'approved', status: 'live', revision_id: 42, updated_at: '2026-11-30T00:00:00.000Z',
+  });
+  assert.equal(flow.activeRevisionId, 42);
+});
+
 test('domain receiving status requests the selected inbox and preserves its identity', async () => {
   let requestUrl: string | undefined;
   globalThis.fetch = async (input) => {

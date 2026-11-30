@@ -305,6 +305,10 @@ export interface Flow {
   brandId: number;
   status: 'draft' | 'live' | 'paused' | 'archived' | 'cancelled';
   approvalState: 'pending_review' | 'approved' | 'rejected';
+  /** The latest saved revision, which approval and go-live name as revisionId. */
+  draftRevisionId: number | null;
+  /** The revision that runs. */
+  activeRevisionId: number | null;
   name: string | null;
   goal: string | null;
   trigger: Record<string, unknown>;
@@ -1080,7 +1084,14 @@ export type EventProductSection = ({
   styles?: Record<string, unknown>;
 }
 
-export type UpdateFlow = Omit<CreateFlow, 'idempotencyKey'>;
+export type UpdateFlow = Omit<CreateFlow, 'idempotencyKey'> & {
+  /** Approve (or reject) the draft named by revisionId. */
+  approvalState?: 'approved' | 'rejected';
+  /** The exact draft revision to approve or take live. */
+  revisionId?: number;
+  /** The flow's updatedAt as last read; a change since then answers 409. */
+  updatedAt?: string;
+};
 
 export interface UpdateTemplate {
   name?: string;
