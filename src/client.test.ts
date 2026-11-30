@@ -203,6 +203,21 @@ test('transactional copies retain the exact envelope and retry key', async () =>
   assert.equal(key, 'copied-receipt');
 });
 
+test("flow content review reads the revision's check progress without a write", async () => {
+  globalThis.fetch = async (input, init) => {
+    const url = new URL(String(input));
+    assert.equal(url.pathname, '/v1/my/flows/7/content_review');
+    assert.deepEqual(Object.fromEntries(url.searchParams), { revision_id: '42' });
+    assert.equal(init?.method, 'GET');
+    assert.equal(init?.body, undefined);
+    return new Response(JSON.stringify({ revision_id: 42, checking: true,
+      message: "Checking this flow's emails: 3 of 20 done." }));
+  };
+  const ns = new Nitrosend('nskey_test_abc123');
+  assert.deepEqual(await ns.flows.contentReview(7, 42),
+    { revisionId: 42, checking: true, message: "Checking this flow's emails: 3 of 20 done." });
+});
+
 test('domain receiving status requests the selected inbox and preserves its identity', async () => {
   let requestUrl: string | undefined;
   globalThis.fetch = async (input) => {

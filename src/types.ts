@@ -315,6 +315,18 @@ export interface Flow {
   updatedAt: string;
 }
 
+/**
+ * Whether the content checks a flow approval or go-live deferred for a
+ * revision are still running (GET /v1/my/flows/:id/content_review).
+ * Once checking is false, read the flow for the outcome.
+ */
+export interface FlowContentReview {
+  revisionId: number;
+  checking: boolean;
+  /** The progress while checking, such as "Checking this flow's emails: 3 of 20 done."; null once finished. */
+  message: string | null;
+}
+
 export interface Template {
   id: number;
   name: string | null;

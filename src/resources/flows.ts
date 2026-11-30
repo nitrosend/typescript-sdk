@@ -1,5 +1,5 @@
 import { Resource } from '../resource.js';
-import type { Flow, CreateFlow, UpdateFlow, ListParams } from '../types.js';
+import type { Flow, CreateFlow, UpdateFlow, ListParams, FlowContentReview } from '../types.js';
 import type { PaginatedResponse } from '../pagination.js';
 import { idempotencyHeader } from '../utils.js';
 
@@ -16,6 +16,14 @@ export class Flows extends Resource<Flow, CreateFlow, UpdateFlow> {
     const { data } = await this.client.request<Flow>('POST', this.path, {
       body: body as Record<string, unknown>,
       headers: idempotencyHeader(idempotencyKey),
+    });
+    return data;
+  }
+
+  /** Progress of the content checks a request deferred for this flow revision. */
+  async contentReview(id: number | string, revisionId: number): Promise<FlowContentReview> {
+    const { data } = await this.client.request<FlowContentReview>('GET', `${this.path}/${id}/content_review`, {
+      query: { revisionId },
     });
     return data;
   }
