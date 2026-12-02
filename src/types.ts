@@ -149,6 +149,12 @@ export interface Brand {
   effectiveSourceEmail: string | null;
   /** Why effectiveFromEmail differs from emailFromEmail, and what to do, or null (read-only). */
   effectiveFromEmailNote: string | null;
+  /**
+   * Update responses only (read-only). After a sender change: which live and paused flows
+   * move to the new sender, which keep the old one for now, and which have emails that keep
+   * their own saved From. Null when none do.
+   */
+  senderFlowsNote?: string | null;
   senderConfigured: boolean;
   testEmailRecipients: string[];
   brandDocument: string | null;
@@ -1131,6 +1137,12 @@ export interface PreviewParams {
 export interface UpdateBrand extends CreateBrand {
   senderIdentityId?: number;
   senderLocalPart?: string;
+  /**
+   * A sender change that would move or hold live or paused flows throws a 409 NitrosendError,
+   * whose message says which, and changes nothing. Send the same update with `true` once the
+   * user agrees.
+   */
+  confirmSenderFlows?: boolean;
 }
 
 export interface CreateDomain {
