@@ -1275,6 +1275,8 @@ export interface ListParams {
 export interface ContactListParams extends ListParams {
   search?: string;
   listId?: number;
+  /** Only the contacts in this saved segment, as its filters match them now. */
+  segmentId?: number;
 }
 
 export interface EventListParams extends ListParams {
