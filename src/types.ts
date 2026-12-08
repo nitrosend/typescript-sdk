@@ -1007,6 +1007,47 @@ export interface SubjectVersionRequest {
   reason?: string;
 }
 
+/** A campaign's lifetime email engagement. Rates are 0-1, null without a denominator. */
+export interface CampaignAnalyticsSummary {
+  /** Emails the provider accepted. */
+  sent: number;
+  delivered: number;
+  bounced: number;
+  /** `sent - bounced`: the open and click rate denominator. */
+  nonBounced?: number;
+  /** Neither confirmed delivered nor bounced. */
+  unconfirmed?: number;
+  /** Emails opened at least once. */
+  opens: number;
+  totalOpens: number;
+  /** Emails clicked at least once. */
+  clicks: number;
+  totalClicks: number;
+  forwards: number;
+  deliveredRate: number | null;
+  openRate: number | null;
+  clickRate: number | null;
+  bounceRate: number | null;
+  /** Null when some of the campaign's emails predate unsubscribe attribution (see `unsubscribesCountedSince`). */
+  unsubscribes: number | null;
+  unsubscribeRate: number | null;
+  complaints: number;
+  /** Set only when `unsubscribes` is null: attribution starts at this time. */
+  unsubscribesCountedSince?: string;
+}
+
+export interface CampaignAnalytics {
+  /** Whether the campaign has a counted email. */
+  hasSends: boolean;
+  /**
+   * True while some of the campaign's emails are waiting for their first count
+   * (usually during or just after a send). The summary is then placeholders
+   * (counts 0, rates null), not totals: read again shortly.
+   */
+  pending: boolean;
+  summary: CampaignAnalyticsSummary;
+}
+
 export interface CreateFlow {
   name?: string;
   status?: string;

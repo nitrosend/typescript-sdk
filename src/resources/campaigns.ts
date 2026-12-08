@@ -1,5 +1,5 @@
 import { Resource } from '../resource.js';
-import type { Campaign, CreateCampaign, UpdateCampaign, SendCampaign, ListParams, SendTestParams, SendTestResult, SubjectVersionRequest } from '../types.js';
+import type { Campaign, CampaignAnalytics, CreateCampaign, UpdateCampaign, SendCampaign, ListParams, SendTestParams, SendTestResult, SubjectVersionRequest } from '../types.js';
 import type { PaginatedResponse } from '../pagination.js';
 import { idempotencyHeader } from '../utils.js';
 
@@ -25,6 +25,16 @@ export class Campaigns extends Resource<Campaign, CreateCampaign, UpdateCampaign
    */
   async requestSubjectVersions(id: number): Promise<SubjectVersionRequest> {
     const { data } = await this.client.request<SubjectVersionRequest>('POST', `${this.path}/${id}/subject_versions`);
+    return data;
+  }
+
+  /**
+   * The campaign's lifetime engagement, for an email campaign (an SMS campaign
+   * is refused). While `pending` is true the summary is placeholders: read
+   * again shortly.
+   */
+  async analytics(id: number): Promise<CampaignAnalytics> {
+    const { data } = await this.client.request<CampaignAnalytics>('GET', `${this.path}/${id}/analytics`);
     return data;
   }
 

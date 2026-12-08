@@ -236,6 +236,26 @@ test('verify posts to verify and returns what is outstanding', async () => {
   assert.equal(domain.outstanding?.nextCheckAt, '2026-11-03T04:00:00Z');
 });
 
+test('campaign analytics reads the campaign and keeps pending and the unsubscribe fields', async () => {
+  let request: { url: string; method?: string } | undefined;
+  globalThis.fetch = async (input, init) => {
+    request = { url: String(input), method: init?.method };
+    return new Response(JSON.stringify({ has_sends: false, pending: true, summary: {
+      sent: 0, delivered: 0, bounced: 0, opens: 0, total_opens: 0, clicks: 0, total_clicks: 0, forwards: 0,
+      delivered_rate: null, open_rate: null, click_rate: null, bounce_rate: null,
+      unsubscribes: null, unsubscribe_rate: null, complaints: 0, unsubscribes_counted_since: '2026-12-01T03:00:00Z',
+    } }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  };
+  const ns = new Nitrosend('nskey_test_abc123');
+  const analytics = await ns.campaigns.analytics(7);
+  assert.equal(request?.method, 'GET');
+  assert.ok(request?.url.endsWith('/v1/my/campaigns/7/analytics'));
+  assert.equal(analytics.pending, true);
+  assert.equal(analytics.hasSends, false);
+  assert.equal(analytics.summary.unsubscribeRate, null);
+  assert.equal(analytics.summary.unsubscribesCountedSince, '2026-12-01T03:00:00Z');
+});
+
 test('contact requests distinguish omitted consent from explicit true, false and null', async () => {
   const bodies: unknown[] = [];
   globalThis.fetch = async (_input, init) => {
