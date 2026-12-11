@@ -321,6 +321,34 @@ export interface Flow {
   updatedAt: string;
 }
 
+/** A window of send dates for a flow's analytics; omit it for all time. */
+export type FlowAnalyticsSince = 'today' | '7d' | '30d' | '3m';
+
+export interface FlowAnalytics {
+  /** Series bucket size: `hour` for today, `month` for all time, otherwise `day`. */
+  interval: 'hour' | 'day' | 'month';
+  summary: EngagementBucket;
+  /** One entry per interval of the window, zero-filled. Entries add up to `summary`. */
+  series: (EngagementBucket & { bucketStart: string })[];
+  /** Whether the flow has a counted email, outside the window too. */
+  hasSends: boolean;
+  /**
+   * One entry per email step of the flow, in flow order, then one `removed`
+   * entry when emails of steps no longer in the flow were sent in the window.
+   * Entries add up to `summary`.
+   */
+  steps: FlowAnalyticsStep[];
+}
+
+export interface FlowAnalyticsStep extends EngagementBucket {
+  /** The step's id; null on the removed entry. */
+  actionId: number | null;
+  /** The step email's subject, else the step's name; null on the removed entry. */
+  name: string | null;
+  /** True only on the entry for emails of removed steps or sent without a recorded step. */
+  removed?: boolean;
+}
+
 export interface Template {
   id: number;
   name: string | null;
@@ -1007,8 +1035,8 @@ export interface SubjectVersionRequest {
   reason?: string;
 }
 
-/** A campaign's lifetime email engagement. Rates are 0-1, null without a denominator. */
-export interface CampaignAnalyticsSummary {
+/** Engagement of a set of accepted, non-test emails. Rates are 0-1, null without a denominator. */
+export interface EngagementBucket {
   /** Emails the provider accepted. */
   sent: number;
   delivered: number;
@@ -1028,6 +1056,10 @@ export interface CampaignAnalyticsSummary {
   openRate: number | null;
   clickRate: number | null;
   bounceRate: number | null;
+}
+
+/** A campaign's lifetime email engagement, with its attributed unsubscribes and recorded complaints. */
+export interface CampaignAnalyticsSummary extends EngagementBucket {
   /** Null when some of the campaign's emails predate unsubscribe attribution (see `unsubscribesCountedSince`). */
   unsubscribes: number | null;
   unsubscribeRate: number | null;
