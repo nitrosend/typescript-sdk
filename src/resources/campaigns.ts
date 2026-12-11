@@ -29,9 +29,9 @@ export class Campaigns extends Resource<Campaign, CreateCampaign, UpdateCampaign
   }
 
   /**
-   * The campaign's lifetime engagement, for an email campaign (an SMS campaign
-   * is refused). While `pending` is true the summary is placeholders: read
-   * again shortly.
+   * The campaign's lifetime engagement and its first 48 hours by UTC hour, for
+   * an email campaign (an SMS campaign is refused). While `pending` is true the
+   * summary is placeholders and the series is empty: read again shortly.
    */
   async analytics(id: number): Promise<CampaignAnalytics> {
     const { data } = await this.client.request<CampaignAnalytics>('GET', `${this.path}/${id}/analytics`);
