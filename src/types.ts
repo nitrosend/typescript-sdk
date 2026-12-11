@@ -1046,6 +1046,24 @@ export interface CampaignAnalytics {
    */
   pending: boolean;
   summary: CampaignAnalyticsSummary;
+  /** Series bucket size. */
+  interval: 'hour';
+  /**
+   * Recorded opens and clicks for each UTC hour of the first 48 hours from the
+   * hour of the campaign's first counted email, up to the current hour,
+   * zero-filled. Recorded counts, so the series is not expected to add up to
+   * the summary. Empty when `hasSends` is false, including while `pending`.
+   */
+  series: CampaignAnalyticsBucket[];
+}
+
+/** One UTC hour of a campaign's first 48 hours. */
+export interface CampaignAnalyticsBucket {
+  bucketStart: string;
+  /** Opens recorded in this hour. A tracking-pixel open and a provider callback can both record one for the same email. */
+  opens: number;
+  /** Link clicks recorded in this hour. */
+  totalClicks: number;
 }
 
 export interface CreateFlow {

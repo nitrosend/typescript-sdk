@@ -256,6 +256,16 @@ test('campaign analytics reads the campaign and keeps pending and the unsubscrib
   assert.equal(analytics.summary.unsubscribesCountedSince, '2026-12-01T03:00:00Z');
 });
 
+test('campaign analytics camel-cases its hourly series', async () => {
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    has_sends: true, pending: false, summary: {}, interval: 'hour',
+    series: [{ bucket_start: '2026-12-03T09:00:00Z', opens: 1, total_clicks: 2 }],
+  }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  const analytics = await new Nitrosend('nskey_test_abc123').campaigns.analytics(7);
+  assert.equal(analytics.interval, 'hour');
+  assert.deepEqual(analytics.series, [{ bucketStart: '2026-12-03T09:00:00Z', opens: 1, totalClicks: 2 }]);
+});
+
 test('contact requests distinguish omitted consent from explicit true, false and null', async () => {
   const bodies: unknown[] = [];
   globalThis.fetch = async (_input, init) => {
