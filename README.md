@@ -122,7 +122,7 @@ used as the alternative when `html` is set (HTML in `body` is escaped).
 | `ns.account` | `get`, `update`, `reach` |
 | `ns.contacts` | `list`\*, `get`, `create`, `update`, `delete` |
 | `ns.campaigns` | `list`, `get`, `create`, `update`, `send`, `sendTest`, `analytics`, `delete` |
-| `ns.flows` | `list`, `get`, `create`, `update`, `delete`, `spec` |
+| `ns.flows` | `list`, `get`, `create`, `update`, `delete`, `analytics`, `spec` |
 | `ns.templates` | `list`, `get`, `update`, `sendTest`, `preview`, `spec` |
 | `ns.events` | `list`\*, `get`, `create`, `delete` |
 | `ns.domains` | `list`\*, `get`, `create`, `verify`, `sharedSubdomains`, `shareSubdomain`, `stopSharingSubdomain`, `delete` |

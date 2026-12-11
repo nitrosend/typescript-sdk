@@ -236,6 +236,28 @@ test('verify posts to verify and returns what is outstanding', async () => {
   assert.equal(domain.outstanding?.nextCheckAt, '2026-11-03T04:00:00Z');
 });
 
+test('flow analytics sends the window and keeps each step and the removed entry', async () => {
+  let url: string | undefined;
+  globalThis.fetch = async (input) => {
+    url = String(input);
+    return new Response(JSON.stringify({
+      interval: 'day', has_sends: true, summary: { sent: 3 }, series: [],
+      steps: [
+        { action_id: 5, name: 'Welcome', sent: 2, open_rate: 0.5 },
+        { action_id: null, name: null, removed: true, sent: 1, open_rate: null },
+      ],
+    }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  };
+  const ns = new Nitrosend('nskey_test_abc123');
+  const analytics = await ns.flows.analytics(9, { since: '30d' });
+  assert.ok(url?.endsWith('/v1/my/flows/9/analytics?since=30d'));
+  assert.equal(analytics.hasSends, true);
+  assert.deepEqual(analytics.steps.map((step) => [step.actionId, step.name, step.removed, step.openRate]),
+    [[5, 'Welcome', undefined, 0.5], [null, null, true, null]]);
+  await ns.flows.analytics(9);
+  assert.ok(url?.endsWith('/v1/my/flows/9/analytics'));
+});
+
 test('campaign analytics reads the campaign and keeps pending and the unsubscribe fields', async () => {
   let request: { url: string; method?: string } | undefined;
   globalThis.fetch = async (input, init) => {
