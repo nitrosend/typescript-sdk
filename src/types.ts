@@ -1064,6 +1064,12 @@ export interface CampaignAnalyticsSummary extends EngagementBucket {
   unsubscribes: number | null;
   unsubscribeRate: number | null;
   complaints: number;
+  /**
+   * `complaints / sent`: recorded complaints over counted emails sent, rounded
+   * to 4 decimal places and not capped. Null when nothing was sent or while
+   * `pending`.
+   */
+  complaintRate: number | null;
   /** Set only when `unsubscribes` is null: attribution starts at this time. */
   unsubscribesCountedSince?: string;
 }

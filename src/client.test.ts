@@ -258,14 +258,15 @@ test('flow analytics sends the window and keeps each step and the removed entry'
   assert.ok(url?.endsWith('/v1/my/flows/9/analytics'));
 });
 
-test('campaign analytics reads the campaign and keeps pending and the unsubscribe fields', async () => {
+test('campaign analytics reads the campaign and keeps pending, the unsubscribe fields and the complaint rate', async () => {
   let request: { url: string; method?: string } | undefined;
   globalThis.fetch = async (input, init) => {
     request = { url: String(input), method: init?.method };
     return new Response(JSON.stringify({ has_sends: false, pending: true, summary: {
       sent: 0, delivered: 0, bounced: 0, opens: 0, total_opens: 0, clicks: 0, total_clicks: 0, forwards: 0,
       delivered_rate: null, open_rate: null, click_rate: null, bounce_rate: null,
-      unsubscribes: null, unsubscribe_rate: null, complaints: 0, unsubscribes_counted_since: '2026-12-01T03:00:00Z',
+      unsubscribes: null, unsubscribe_rate: null, complaints: 0, complaint_rate: null,
+      unsubscribes_counted_since: '2026-12-01T03:00:00Z',
     } }), { status: 200, headers: { 'Content-Type': 'application/json' } });
   };
   const ns = new Nitrosend('nskey_test_abc123');
@@ -276,6 +277,7 @@ test('campaign analytics reads the campaign and keeps pending and the unsubscrib
   assert.equal(analytics.hasSends, false);
   assert.equal(analytics.summary.unsubscribeRate, null);
   assert.equal(analytics.summary.unsubscribesCountedSince, '2026-12-01T03:00:00Z');
+  assert.strictEqual(analytics.summary.complaintRate, null);
 });
 
 test('campaign analytics camel-cases its hourly series', async () => {
