@@ -655,6 +655,8 @@ export interface Webhook {
   id: number;
   url: string;
   events: WebhookEventType[];
+  /** The Inbox scope for email.received. Null receives all eligible inbound email. */
+  inboxId: number | null;
   enabled: boolean;
   /** `failing` while deliveries fail; an endpoint failing for 3 days is turned off. */
   status: 'active' | 'failing' | 'disabled';
@@ -677,11 +679,15 @@ export interface WebhookCreateParams {
   /** HTTPS URL that resolves only to public addresses. */
   url: string;
   events: WebhookEventType[];
+  /** Only queue email.received deliveries for this Inbox in the current Brand. */
+  inboxId?: number | null;
 }
 
 export interface WebhookUpdateParams {
   url?: string;
   events?: WebhookEventType[];
+  /** Change the Inbox scope for email.received, or clear it with null. */
+  inboxId?: number | null;
   /** Turning a webhook off fails the deliveries it still owed. */
   enabled?: boolean;
 }
