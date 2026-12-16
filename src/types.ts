@@ -457,6 +457,7 @@ export interface Domain {
       forwardingAddress: string;
       probeSentAt?: string | null;
       verifiedAt?: string | null;
+      unverifiedDelivery?: { receivedAt: string; message: string };
     } | null;
   };
   dnsRecords: Record<string, unknown>[] | null;

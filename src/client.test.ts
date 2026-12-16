@@ -205,11 +205,13 @@ test('transactional copies retain the exact envelope and retry key', async () =>
 
 test('domain receiving status requests the selected inbox and preserves its identity', async () => {
   let requestUrl: string | undefined;
+  const delivery = { received_at: '2026-12-14T00:00:00Z', message: 'Verify delivery, then send a new test.' };
   globalThis.fetch = async (input) => {
     requestUrl = String(input);
     return new Response(JSON.stringify({ id: 41, inbound_setup: {
       method: 'provider_forwarding', status: 'pending', requires_inbox_selection: false,
       inbox: { id: 10, address: 'scout@example.com', status: 'active' },
+      provider_forwarding: { provider: 'google_workspace', forwarding_address: 'fwd-test@example.net', unverified_delivery: delivery },
     } }), { status: 200, headers: { 'Content-Type': 'application/json' } });
   };
   const ns = new Nitrosend('nskey_test_abc123');
@@ -217,6 +219,9 @@ test('domain receiving status requests the selected inbox and preserves its iden
   assert.equal(new URL(requestUrl!).searchParams.get('inbox_id'), '10');
   assert.equal(domain.inboundSetup?.inbox?.id, 10);
   assert.equal(domain.inboundSetup?.requiresInboxSelection, false);
+  assert.deepEqual(domain.inboundSetup?.providerForwarding?.unverifiedDelivery, {
+    receivedAt: delivery.received_at, message: delivery.message,
+  });
 });
 
 test('verify posts to verify and returns what is outstanding', async () => {
